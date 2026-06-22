@@ -141,10 +141,22 @@ class TestDecideStateMachine:
         assert intent.max_slippage == Decimal("0.003")
         assert intent.max_price_impact == Decimal("0.003")
 
-    def test_sell_on_neutral_to_bearish_cross(self, strategy: TASwapRSIStrategy):
+    def test_buy_on_first_bullish_while_holding_usdc(self, strategy: TASwapRSIStrategy):
+        strategy.active_side = "usdc"
+        strategy.startup_initialized = True
+        strategy.previous_zone = "bearish"
+
+        t1 = datetime(2026, 1, 1, 12, 10, tzinfo=UTC)
+        intent = strategy.decide(_market(ts=t1, rsi="56", quote_amount="1000", quote_usd="1000"))
+
+        assert intent.intent_type.value == "SWAP"
+        assert intent.from_token == "USDC"
+        assert intent.to_token == "WETH"
+
+    def test_sell_on_first_bearish_while_holding_weth(self, strategy: TASwapRSIStrategy):
         strategy.active_side = "weth"
         strategy.startup_initialized = True
-        strategy.previous_zone = "neutral"
+        strategy.previous_zone = "bullish"
 
         t1 = datetime(2026, 1, 1, 12, 10, tzinfo=UTC)
         intent = strategy.decide(_market(ts=t1, rsi="44", base_amount="1", base_usd="2500"))
@@ -154,7 +166,7 @@ class TestDecideStateMachine:
         assert intent.to_token == "USDC"
         assert intent.amount == "all"
 
-    def test_no_trade_without_fresh_cross(self, strategy: TASwapRSIStrategy):
+    def test_no_trade_without_fresh_side_aware_signal(self, strategy: TASwapRSIStrategy):
         strategy.startup_initialized = True
         strategy.previous_zone = "bullish"
 
@@ -162,9 +174,9 @@ class TestDecideStateMachine:
         intent = strategy.decide(_market(ts=t1, rsi="58", quote_amount="1000", quote_usd="1000"))
 
         assert intent.intent_type.value == "HOLD"
-        assert "No fresh cross" in intent.reason
+        assert "No fresh side-aware signal" in intent.reason
 
-    def test_duplicate_action_guard_buy(self, strategy: TASwapRSIStrategy):
+    def test_no_buy_signal_while_holding_weth(self, strategy: TASwapRSIStrategy):
         strategy.active_side = "weth"
         strategy.startup_initialized = True
         strategy.previous_zone = "neutral"
@@ -173,9 +185,9 @@ class TestDecideStateMachine:
         intent = strategy.decide(_market(ts=t1, rsi="56", quote_amount="1000", quote_usd="1000"))
 
         assert intent.intent_type.value == "HOLD"
-        assert "already holding WETH" in intent.reason
+        assert "No fresh side-aware signal" in intent.reason
 
-    def test_duplicate_action_guard_sell(self, strategy: TASwapRSIStrategy):
+    def test_no_sell_signal_while_holding_usdc(self, strategy: TASwapRSIStrategy):
         strategy.active_side = "usdc"
         strategy.startup_initialized = True
         strategy.previous_zone = "neutral"
@@ -184,7 +196,7 @@ class TestDecideStateMachine:
         intent = strategy.decide(_market(ts=t1, rsi="44", base_amount="1", base_usd="2500"))
 
         assert intent.intent_type.value == "HOLD"
-        assert "already holding USDC" in intent.reason
+        assert "No fresh side-aware signal" in intent.reason
 
     def test_confirmed_candle_gate_blocks_same_candle(self, strategy: TASwapRSIStrategy):
         t1 = datetime(2026, 1, 1, 12, 10, tzinfo=UTC)

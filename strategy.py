@@ -128,21 +128,16 @@ class TASwapRSIStrategy(IntentStrategy):
             self.last_processed_candle_id = closed_candle_id
             return Intent.hold(reason="Cooldown active for one confirmed candle")
 
-        buy_cross = self.previous_zone == "neutral" and current_zone == "bullish"
-        sell_cross = self.previous_zone == "neutral" and current_zone == "bearish"
+        buy_signal = self.active_side == "usdc" and self.previous_zone != "bullish" and current_zone == "bullish"
+        sell_signal = self.active_side == "weth" and self.previous_zone != "bearish" and current_zone == "bearish"
 
-        if not buy_cross and not sell_cross:
+        if not buy_signal and not sell_signal:
             self.previous_zone = current_zone
             self.previous_rsi = current_rsi
             self.last_processed_candle_id = closed_candle_id
-            return Intent.hold(reason=f"No fresh cross; RSI zone={current_zone}")
+            return Intent.hold(reason=f"No fresh side-aware signal; RSI zone={current_zone}")
 
-        if buy_cross:
-            if self.active_side == "weth":
-                self.previous_zone = current_zone
-                self.previous_rsi = current_rsi
-                self.last_processed_candle_id = closed_candle_id
-                return Intent.hold(reason="Buy blocked: already holding WETH")
+        if buy_signal:
             quote_to_spend = quote_balance.balance * self.buy_weth_with_usdc_pct
             if quote_to_spend < self.minimum_trade_quote_amount:
                 self.previous_zone = current_zone
