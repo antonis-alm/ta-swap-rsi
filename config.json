@@ -1,0 +1,43 @@
+{
+    "chain": "ethereum",
+    "protocol": "uniswap_v3",
+    "base_token": "WETH",
+    "quote_token": "USDC",
+    "data_granularity": "5m",
+    "candle_seconds": 300,
+    "rsi_period": 14,
+    "upper_band": 55,
+    "lower_band": 45,
+    "startup_requires_first_valid_cross": true,
+    "buy_weth_with_usdc_pct": 0.95,
+    "usdc_idle_buffer_pct": 0.05,
+    "sell_weth_pct": 1.0,
+    "max_slippage_bps": 30,
+    "max_price_impact_bps": 30,
+    "cooldown_confirmed_candles": 1,
+    "minimum_trade_quote_amount": "10",
+    "minimum_base_trade_amount": "0.0001",
+    "idle_dust_usd_threshold": "5",
+    "force_action": "",
+    "swap_pool_selection_mode": "fixed",
+    "fixed_swap_fee_tier": 500,
+    "token_funding": [
+        {
+            "symbol": "WETH",
+            "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            "amount": "0.25",
+            "amount_type": "token"
+        },
+        {
+            "symbol": "USDC",
+            "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+            "amount": "1000",
+            "amount_type": "usd"
+        }
+    ],
+    "anvil_funding": {
+        "ETH": 10,
+        "WETH": 2,
+        "USDC": 10000
+    }
+}

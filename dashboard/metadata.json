@@ -1,0 +1,5 @@
+{
+    "display_name": "TA Swap RSI",
+    "description": "RSI crossover dashboard for WETH/USDC swap strategy on Uniswap V3.",
+    "icon": "📈"
+}
